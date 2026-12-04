@@ -11,7 +11,7 @@ export const site = {
   source: "https://github.com/kud/referrals",
   title: "Erwann's referral codes: Boursorama, Revolut, Octopus…",
   description:
-    "Referral links I actually use, for Boursorama, Revolut, Octopus Energy and more: what you get, what I get, and when each offer was last checked.",
+    "Referral links I actually use, for Boursorama, Revolut, Octopus Energy and more, each with its country and a link to the official terms.",
   headline: "Services I use, with my referral links",
   intro:
     "These are the banks, apps and suppliers I pay for myself and would recommend without any bonus. If one suits you, signing up through my link usually gets us both something.",
@@ -31,7 +31,7 @@ export const site = {
     {
       question: "What do you get?",
       answer:
-        "Usually a one-off credit or cash bonus once you’ve signed up. The service pays it, not you.",
+        "Usually a one-off bonus once you’ve signed up, paid by the service rather than by you. Amounts change often, so none are quoted here: the terms link on each offer leads to the official conditions.",
     },
   ],
 }

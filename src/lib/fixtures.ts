@@ -1,78 +1,62 @@
 import type { Offer } from "@/lib/offers"
 
-// Sample data for design previews only. Rewards are invented and codes are
-// placeholders; nothing here reflects a real offer.
+// Sample data for previews and local builds. It mirrors the shape of the live
+// Notion rows: no amounts (`you_get`, `owner_gets` and `checked` stay empty by
+// design), a country and a terms link on most rows, and placeholder codes.
+const sample = (
+  offer: Pick<Offer, "id" | "brand" | "category"> & Partial<Offer>,
+): Offer => ({
+  country: null,
+  youGet: null,
+  ownerGets: null,
+  code: null,
+  url: null,
+  termsUrl: null,
+  checkedAt: null,
+  ...offer,
+})
+
 export const fixtureOffers: Offer[] = [
-  {
+  sample({
     id: "boursorama",
     brand: "Boursorama",
     category: "Banking",
     country: "France",
-    youGet: "€80 after your first card payment",
-    ownerGets: "€80 once your account is open",
-    code: "SAMPLE-BRS80",
+    code: "SAMPLE-BRS",
     url: "https://www.boursorama.com/",
     termsUrl: "https://www.boursorama.com/",
-    checkedAt: "2026-11-12",
-  },
-  {
+  }),
+  sample({
     id: "revolut",
     brand: "Revolut",
     category: "Banking",
     country: "Europe",
-    youGet: "Three months of Premium, free",
-    ownerGets: "€40 after your third card payment",
-    code: null,
     url: "https://www.revolut.com/",
     termsUrl: "https://www.revolut.com/",
-    checkedAt: "2026-11-08",
-  },
-  {
+  }),
+  sample({
     id: "octopus-energy",
     brand: "Octopus Energy",
     category: "Energy",
     country: "France",
-    youGet: "€50 credit on your first bill",
-    ownerGets: "€50 credit on the next bill",
-    code: "SAMPLE-OCTO50",
+    code: "SAMPLE-OCTO",
     url: "https://octopusenergy.fr/",
     termsUrl: "https://octopusenergy.fr/",
-    checkedAt: "2026-10-29",
-  },
-  {
+  }),
+  sample({
     id: "back-market",
     brand: "Back Market",
     category: "Shopping",
     country: "France",
-    youGet: "€15 off a first order over €150",
-    ownerGets: "€15 voucher",
-    code: "SAMPLE-BM15",
+    code: "SAMPLE-BM",
     url: "https://www.backmarket.fr/",
-    termsUrl: "https://www.backmarket.fr/",
-    checkedAt: "2026-11-03",
-  },
-  {
+  }),
+  sample({
     id: "uber",
     brand: "Uber",
     category: "Transport",
-    country: "France",
-    youGet: "€10 off each of your first two rides",
-    ownerGets: "€5 ride credit",
-    code: "SAMPLE-UBER10",
+    code: "SAMPLE-UBER",
     url: "https://www.uber.com/",
     termsUrl: "https://www.uber.com/",
-    checkedAt: "2026-10-21",
-  },
-  {
-    id: "airbnb",
-    brand: "Airbnb",
-    category: "Travel",
-    country: "Worldwide",
-    youGet: "Up to €40 off a first stay over €75",
-    ownerGets: "€15 travel credit after your stay",
-    code: null,
-    url: "https://www.airbnb.com/",
-    termsUrl: "https://www.airbnb.com/",
-    checkedAt: "2026-11-15",
-  },
+  }),
 ]

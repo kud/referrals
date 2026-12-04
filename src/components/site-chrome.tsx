@@ -25,8 +25,7 @@ export const Disclosure = ({ source }: { source: OffersSource }) => (
     </aside>
     {source === "fixtures" && (
       <p className="sample-note">
-        Preview with sample data: rewards are illustrative and codes are
-        placeholders.
+        Preview with sample data: the codes are placeholders.
       </p>
     )}
   </>

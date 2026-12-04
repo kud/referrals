@@ -102,8 +102,16 @@ export const OgTicket = ({
             borderLeft: `3px dashed ${talon.perforation}`,
           }}
         >
-          <div style={{ fontSize: 24, color: talon.muted }}>{stubLabel}</div>
-          <div style={{ fontSize: 40, fontWeight: 700, marginTop: 8 }}>
+          {stubLabel && (
+            <div style={{ fontSize: 24, color: talon.muted }}>{stubLabel}</div>
+          )}
+          <div
+            style={{
+              fontSize: 40,
+              fontWeight: 700,
+              marginTop: stubLabel ? 8 : 0,
+            }}
+          >
             {stubValue}
           </div>
           <div style={{ fontSize: 22, color: talon.muted, marginTop: 40 }}>

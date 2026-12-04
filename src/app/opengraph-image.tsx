@@ -19,8 +19,8 @@ export default async function Image() {
       title={site.headline}
       label="These are referral links"
       body="I get a reward when you use one, and it never costs you more."
-      stubLabel="Last checked"
-      stubValue={checked ? formatDate(checked) : "Recently"}
+      stubLabel={checked ? "Last checked" : ""}
+      stubValue={checked ? formatDate(checked) : "Referral links"}
       tint={talon.tint("")}
     />,
     size,

@@ -4,14 +4,15 @@ import { formatDate, formatMonth, site } from "@/lib/site"
 export const offerUrl = (offer: Offer) => `${site.url}/${offer.id}`
 
 export const offerTitle = (offer: Offer) =>
-  `${offer.brand} referral code: what you get` +
+  `${offer.brand} referral code` +
+  (offer.youGet ? ": what you get" : "") +
   (offer.checkedAt ? ` (checked ${formatMonth(offer.checkedAt)})` : "")
 
 export const offerDescription = (offer: Offer) => {
   const parts = [
     offer.youGet
       ? `${offer.brand} referral: ${offer.youGet}.`
-      : `My ${offer.brand} referral ${offer.code ? "code" : "link"}.`,
+      : `My ${offer.brand} referral ${offer.code ? "code" : "link"}${offer.country ? `, ${offer.country}` : ""}.`,
     offer.ownerGets ? `I get ${offer.ownerGets}.` : null,
     offer.checkedAt ? `Checked ${formatDate(offer.checkedAt)}.` : null,
   ]

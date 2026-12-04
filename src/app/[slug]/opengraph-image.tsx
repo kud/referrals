@@ -6,7 +6,7 @@ import { talon } from "@/lib/tints"
 
 export const size = OG_SIZE
 export const contentType = "image/png"
-export const alt = "What you get with this referral, and when it was checked"
+export const alt = "A referral code, with its country and official terms"
 
 export const generateStaticParams = async () => {
   const { offers } = await getOffers()
@@ -28,8 +28,12 @@ export default async function Image({
         subtitle={[offer.category, offer.country].filter(Boolean).join(" · ")}
         label={offer.youGet ? "You get" : null}
         body={offer.youGet}
-        stubLabel="Checked"
-        stubValue={offer.checkedAt ? formatDate(offer.checkedAt) : "Recently"}
+        stubLabel={offer.checkedAt ? "Checked" : offer.code ? "Code" : ""}
+        stubValue={
+          offer.checkedAt
+            ? formatDate(offer.checkedAt)
+            : (offer.code ?? "No code needed")
+        }
         tint={talon.tint(offer.category)}
       />
     ) : (

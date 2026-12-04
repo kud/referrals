@@ -65,7 +65,11 @@ export const OfferCard = ({
           )}
           {offer.termsUrl && (
             <a href={offer.termsUrl} target="_blank" rel="noopener">
-              Terms<span className="visually-hidden"> for {offer.brand}</span>
+              Terms
+              <span className="visually-hidden">
+                {" "}
+                for {offer.brand} (opens in a new tab)
+              </span>
             </a>
           )}
         </p>
