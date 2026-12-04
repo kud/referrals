@@ -409,6 +409,16 @@ a {
   color: var(--muted);
 }
 
+/* The reset strips link underlines; the terms link keeps one so it never
+   relies on colour alone. */
+.offer-foot a {
+  color: var(--ink);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 .ticket-stub {
   display: flex;
   flex-direction: column;
