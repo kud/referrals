@@ -92,6 +92,17 @@ export const queryAll = async (
   return results
 }
 
+// A database holds one or more data sources, and rows are queried per source.
+// The offers live in the first.
+export const firstDataSourceId = (database: object): string => {
+  const { data_sources: sources } = database as {
+    data_sources?: Array<{ id: string }>
+  }
+  const id = sources?.[0]?.id
+  if (!id) throw new Error("The Notion database has no readable data source")
+  return id
+}
+
 // Routes that an offer slug must never shadow.
 const RESERVED = new Set([
   "api",
@@ -127,10 +138,13 @@ export const getNotionOffers = async (): Promise<{
 
   try {
     const notion = new Client({ auth })
+    const dataSourceId = firstDataSourceId(
+      await notion.databases.retrieve({ database_id: databaseId }),
+    )
     const rows = await queryAll(
       (startCursor) =>
-        notion.databases.query({
-          database_id: databaseId,
+        notion.dataSources.query({
+          data_source_id: dataSourceId,
           start_cursor: startCursor,
           page_size: 100,
         }) as Promise<NotionQueryResult>,
