@@ -21,7 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@notionhq/client": "4.0.2",
+    "@notionhq/client": "5.35.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

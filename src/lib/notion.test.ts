@@ -1,5 +1,7 @@
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
+  firstDataSourceId,
+  getNotionOffers,
   queryAll,
   toOffer,
   withUniqueIds,
@@ -134,5 +136,70 @@ describe("resolveSource", () => {
       resolveSource({ VERCEL_ENV: "production", REFERRALS_SOURCE: "fixtures" }),
     ).toBe("fixtures")
     expect(resolveSource({ REFERRALS_SOURCE: "notion" })).toBe("notion")
+  })
+})
+
+describe("firstDataSourceId", () => {
+  it("takes the first data source", () => {
+    expect(
+      firstDataSourceId({ data_sources: [{ id: "first" }, { id: "second" }] }),
+    ).toBe("first")
+  })
+
+  it("throws when the database exposes none", () => {
+    expect(() => firstDataSourceId({ data_sources: [] })).toThrow()
+    expect(() => firstDataSourceId({ object: "database" })).toThrow()
+  })
+})
+
+describe("getNotionOffers", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const stubNotion = (database: object) => {
+    vi.stubEnv("NOTION_API_KEY", "test-key")
+    vi.stubEnv("NOTION_DATABASE_ID", "db-1")
+    const fetchMock = vi.fn(async (url: string | URL | Request) => {
+      const { pathname } = new URL(String(url))
+      const body = pathname.endsWith("/databases/db-1")
+        ? database
+        : { results: [row(1)], has_more: false, next_cursor: null }
+      return new Response(JSON.stringify(body), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    return () =>
+      fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)
+  }
+
+  it("resolves the data source, then queries it", async () => {
+    const paths = stubNotion({
+      object: "database",
+      data_sources: [{ id: "ds-1" }],
+    })
+
+    const { offers, error } = await getNotionOffers()
+
+    expect(error).toBeNull()
+    expect(offers.map((offer) => offer.brand)).toEqual(["Brand 1"])
+    expect(paths()).toEqual([
+      "/v1/databases/db-1",
+      "/v1/data_sources/ds-1/query",
+    ])
+  })
+
+  it("reports an error when there is no data source", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    stubNotion({ object: "database", data_sources: [] })
+
+    expect(await getNotionOffers()).toEqual({
+      offers: [],
+      error: "Failed to fetch offers",
+    })
   })
 })
