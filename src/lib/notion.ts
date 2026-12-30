@@ -1,4 +1,4 @@
-import { Client } from "@notionhq/client"
+import { Client, isFullPage } from "@notionhq/client"
 import type { Offer } from "@/lib/offers"
 import { slugify } from "@/lib/site"
 
@@ -28,11 +28,13 @@ export interface NotionPage {
   properties: Record<string, NotionProperty | undefined>
 }
 
-export interface NotionQueryResult {
-  results: unknown[]
+export interface NotionQueryResult<T = unknown> {
+  results: T[]
   has_more: boolean
   next_cursor: string | null
 }
+
+export type NotionClient = Pick<Client, "databases" | "dataSources">
 
 const joined = (parts?: Array<{ plain_text?: string }>) =>
   parts
@@ -77,10 +79,10 @@ export const toOffer = (page: NotionPage): Offer | null => {
 }
 
 // Notion returns at most 100 rows per call; follow next_cursor to the end.
-export const queryAll = async (
-  query: (startCursor?: string) => Promise<NotionQueryResult>,
-): Promise<unknown[]> => {
-  const results: unknown[] = []
+export const queryAll = async <T = unknown>(
+  query: (startCursor?: string) => Promise<NotionQueryResult<T>>,
+): Promise<T[]> => {
+  const results: T[] = []
   let cursor: string | undefined
 
   do {
@@ -90,6 +92,41 @@ export const queryAll = async (
   } while (cursor)
 
   return results
+}
+
+// The 2025-09-03 Notion API replaced databases.query with dataSources.query.
+// Cache the resolved id per database so repeated revalidations avoid an extra
+// retrieve round-trip, and drop it on failure so a later call can recover.
+const dataSourceIds = new Map<string, Promise<string>>()
+
+export const resetDataSourceCache = () => {
+  dataSourceIds.clear()
+}
+
+export const resolveDataSourceId = (
+  notion: Pick<Client, "databases">,
+  databaseId: string,
+): Promise<string> => {
+  const cached = dataSourceIds.get(databaseId)
+  if (cached) return cached
+
+  const pending = notion.databases
+    .retrieve({ database_id: databaseId })
+    .then((database) => {
+      const id =
+        "data_sources" in database ? database.data_sources?.[0]?.id : undefined
+      if (!id) {
+        throw new Error(`Notion database ${databaseId} exposes no data source`)
+      }
+      return id
+    })
+    .catch((error) => {
+      dataSourceIds.delete(databaseId)
+      throw error
+    })
+
+  dataSourceIds.set(databaseId, pending)
+  return pending
 }
 
 // Routes that an offer slug must never shadow.
@@ -114,32 +151,36 @@ export const withUniqueIds = (offers: Offer[]): Offer[] => {
   })
 }
 
-export const getNotionOffers = async (): Promise<{
+export const getNotionOffers = async (
+  client?: NotionClient,
+): Promise<{
   offers: Offer[]
   error: string | null
 }> => {
   const auth = process.env.NOTION_API_KEY
   const databaseId = process.env.NOTION_DATABASE_ID
 
-  if (!auth || !databaseId) {
+  if ((!client && !auth) || !databaseId) {
     return { offers: [], error: "Server configuration error" }
   }
 
   try {
-    const notion = new Client({ auth })
-    const rows = await queryAll(
-      (startCursor) =>
-        notion.databases.query({
-          database_id: databaseId,
-          start_cursor: startCursor,
-          page_size: 100,
-        }) as Promise<NotionQueryResult>,
+    const notion = client ?? new Client({ auth })
+    const dataSourceId = await resolveDataSourceId(notion, databaseId)
+    const rows = await queryAll((startCursor) =>
+      notion.dataSources.query({
+        data_source_id: dataSourceId,
+        start_cursor: startCursor,
+        page_size: 100,
+      }),
     )
-    const offers = (rows as NotionPage[])
+    const offers = rows
+      .filter(isFullPage)
       .map(toOffer)
       .filter((offer): offer is Offer => offer !== null)
     return { offers: withUniqueIds(offers), error: null }
   } catch (error) {
+    dataSourceIds.delete(databaseId)
     console.error("Error fetching offers:", error)
     return { offers: [], error: "Failed to fetch offers" }
   }
